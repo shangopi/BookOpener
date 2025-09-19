@@ -1,15 +1,20 @@
 package com.matlogic.tamilaruvi_book_opener;
 
+import android.content.Intent;
 import android.net.Uri;
+import android.os.Handler;
 import android.support.v7.app.ActionBar;
 import android.support.v7.app.AppCompatActivity;
 import android.os.Bundle;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewManager;
 import android.view.Window;
 import android.view.WindowManager;
 import android.widget.Button;
+import android.widget.ImageButton;
 import android.widget.Toast;
+import android.widget.ViewAnimator;
 
 import com.facebook.drawee.backends.pipeline.Fresco;
 import com.facebook.drawee.interfaces.DraweeController;
@@ -17,6 +22,15 @@ import com.facebook.drawee.view.SimpleDraweeView;
 
 public class MainActivity extends AppCompatActivity {
     private Button scanButton;
+    private ImageButton btnUp;
+    private ImageButton btnDown;
+    private SimpleDraweeView scanDraweeView;
+
+    private requestManager regManager;
+
+    private String prefix = "http://";
+    private String subUrl = "http://192.168.43.178";
+    private String targetUrl = subUrl +  "/Lotus?dir=";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -26,9 +40,37 @@ public class MainActivity extends AppCompatActivity {
 
         setContentView(R.layout.activity_main);
 
+        Intent intent = getIntent();
+        if (intent != null){
+            String ip_address = intent.getStringExtra("ip_address");
+            targetUrl = prefix + ip_address + "/Lotus?dir=";
+        }
+        regManager = new requestManager(getApplicationContext(),targetUrl);
         scanButton = (Button) findViewById(R.id.button);
+        btnUp = findViewById(R.id.btnUp);
+        btnDown = findViewById(R.id.btnDown);
+
+
 
         scanButton.setOnTouchListener(fingerScan);
+//
+//        btnUp.setOnClickListener(new View.OnClickListener() {
+//            @Override
+//            public void onClick(View view) {
+//                regManager.initializeGet("1",regManager,regManager);
+//            }
+//        });
+//
+//        btnDown.setOnClickListener(new View.OnClickListener() {
+//            @Override
+//            public void onClick(View view) {
+//                regManager.initializeGet("2",regManager, regManager);
+//            }
+//        });
+
+        btnUp.setVisibility(View.INVISIBLE);
+        btnDown.setVisibility(View.INVISIBLE);
+
         loadThumpImage();
     }
 
@@ -41,9 +83,18 @@ public class MainActivity extends AppCompatActivity {
                 .build();
 
 
-        SimpleDraweeView draweeView = (SimpleDraweeView) findViewById(R.id.accept_view);
-        draweeView.setImageURI(uri);
-        draweeView.setController(controller);
+        scanDraweeView = (SimpleDraweeView) findViewById(R.id.accept_view);
+        scanDraweeView.setImageURI(uri);
+
+        scanDraweeView.setController(controller);
+
+        new Handler().postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                View v = findViewById(R.id.accept_view);
+                v.setVisibility(View.VISIBLE);
+            }
+        }, 2000);
     }
 
     private void loadScannerImage(){
@@ -111,13 +162,16 @@ public class MainActivity extends AppCompatActivity {
             switch (event.getAction()) {
                 case MotionEvent.ACTION_DOWN:
                     loadScannerImage();
-                    Toast.makeText(getApplicationContext(),"Button down",Toast.LENGTH_LONG).show();
+                    Toast.makeText(getApplicationContext(),"Successful",Toast.LENGTH_LONG).show();
                     break;
-//                case MotionEvent.ACTION_MOVE:
-//                    Log.i("TAG", "moving: (" + x + ", " + y + ")");
-//                    break;
+
                 case MotionEvent.ACTION_UP:
                     scanAcceptImage();
+                    regManager.initializeGet("0", regManager,regManager);
+
+
+
+
                     break;
             }
 
